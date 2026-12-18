@@ -1,0 +1,88 @@
+name: Add position
+description: Put a PhD or postdoc position on Event Horizon 2.0 (an admissions call, a fellowship, an ad from a mailing list). It appears within a few minutes; close the issue to remove it.
+title: "[Position] "
+labels: ["add-position"]
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Position
+      placeholder: PhD admissions 2027 — Joint Astronomy Programme
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: The call or ad itself (not an institute's homepage). Leave empty if there is none; the card then links to this issue.
+  - type: dropdown
+    id: level
+    attributes:
+      label: Level
+      options: [PhD position, Postdoc position, PhD or postdoc]
+    validations:
+      required: true
+  - type: input
+    id: institution
+    attributes:
+      label: Institution
+      placeholder: Indian Institute of Science
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      placeholder: Bengaluru, India
+  - type: input
+    id: deadline
+    attributes:
+      label: Application deadline
+      description: Any format — 2027-01-31, 31 Jan 2027, 31/01/2027. Leave empty for rolling calls.
+  - type: dropdown
+    id: field
+    attributes:
+      label: Field
+      options:
+        - Astronomy & astrophysics
+        - Physics
+        - Mathematics & statistics
+        - Computer science & AI
+        - Engineering
+        - Chemistry & materials
+        - Earth & environment
+        - Life sciences
+        - Medicine & health
+        - Social sciences & economics
+        - Humanities & arts
+  - type: checkboxes
+    id: topics
+    attributes:
+      label: Research topics
+      description: Optional, for ranking on the research profiles.
+      options:
+        - label: Dark energy & expansion
+        - label: Large-scale structure & surveys
+        - label: CMB & early universe
+        - label: Dark matter
+        - label: Cosmology (general)
+        - label: Astrophysics
+        - label: Gravitational waves & compact objects
+        - label: ML for science
+        - label: ML theory
+        - label: Machine learning (general)
+        - label: Mathematics
+        - label: General relativity
+        - label: High-energy theory / QFT
+        - label: Quantum physics
+        - label: Condensed matter & statistical physics
+        - label: Generative models & LLMs
+        - label: Language & speech (NLP)
+        - label: Computer vision
+        - label: Reinforcement learning & agents
+        - label: AI safety, fairness & interpretability
+        - label: Algorithms & theory of computation
+        - label: Computer science (other)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Eligibility, selection process, who to contact — anything useful.

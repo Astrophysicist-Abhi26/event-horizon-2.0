@@ -336,7 +336,7 @@ RULES = {
         r"(?:functional|harmonic|complex|real|fourier|microlocal|spectral|nonlinear|numerical) analysis",
         r"partial differential equations?", r"CS:PDEs?", r"differential equations?",
         r"operator (?:algebras?|theory)", r"heat kernels?", r"dirichlet forms?", r"sobolev",
-        r"inequalit(?:y|ies)", r"dispersive", r"navier[- ]stokes", r"calculus of variations",
+        r"inequalit(?:y|ies) ||| econom\w*|income|wealth|social|gender|health|racial|educational", r"dispersive", r"navier[- ]stokes", r"calculus of variations",
         r"approximation theory", r"integral (?:equations?|representations?)", r"analytification",
         r"amenab\w*", r"ergodic", r"schr(?:ö|o)dinger equations?", r"blow-?up",
     ],

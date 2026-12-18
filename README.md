@@ -10,12 +10,19 @@ aggregators. So there is **one database and many rankings**. A condensed-matter 
 and a cosmologist see the same events, each in their own order, and nobody's field is
 hidden from anybody.
 
+**PhD and postdoc positions, in every field.** The site's second tab collects open PhD and
+postdoc positions daily: astronomy, physics, mathematics and computing, and also chemistry,
+engineering, earth and life sciences, medicine, the social sciences and the humanities. Each one
+shows its application deadline, and you can filter by level and discipline. See
+[PhD and postdoc positions](#phd-and-postdoc-positions).
+
 **Live site:** https://astrophysicist-abhi26.github.io/event-horizon-2.0/ (updated daily at
 08:00 IST)
 
 > **Status:** early development. Physics, astronomy, AI/ML and computer science are covered
 > today; finer mathematics, engineering, biology and chemistry come next (see
-> [ROADMAP.md](ROADMAP.md)).
+> [ROADMAP.md](ROADMAP.md)). PhD and postdoc positions already cover every field. Their job-board
+> sources are new and on trial until the daily runs show they work.
 
 ## Research profiles
 
@@ -68,7 +75,7 @@ Every event can carry several tags. They come from four kinds of evidence, stron
 ## How it works
 
 ```
-GitHub Actions (daily 08:00 IST, on every push to main, and on "Add event" issues)
+GitHub Actions (daily 08:00 IST, on every push to main, and on "Add event" / "Add position" issues)
  ├─ tests                      offline tests; a failure stops the run, so the site
  │                             keeps its last good data
  ├─ scraper/scrape.py
@@ -78,7 +85,9 @@ GitHub Actions (daily 08:00 IST, on every push to main, and on "Add event" issue
  │   │                         online / abroad
  │   ├─ de-duplicate           the same event from several sources -> one card
  │   ├─ classify               subject codes + keywords + embeddings [+ Claude]
- │   └─ rank                   one relevance score per research profile
+ │   ├─ rank                   one relevance score per research profile
+ │   └─ positions              PhD and postdoc ads, read and processed the same way:
+ │                             level (PhD / postdoc), application deadline, discipline
  ├─ publish                    docs/ + events.json to GitHub Pages (when Pages is on)
  └─ health alert               a GitHub Issue only when a source newly breaks
 ```
@@ -86,6 +95,48 @@ GitHub Actions (daily 08:00 IST, on every push to main, and on "Add event" issue
 The workflow can only read the repository; it **never commits**. The event database exists
 only in the published site, and each run reads the previous one back from there to keep
 track of which events are new this week.
+
+## PhD and postdoc positions
+
+Open **PhD and postdoc positions in every field**, on the site's second tab
+(`?v=positions` opens it directly). Each card shows the position, the institution, the
+application deadline and links to the advertiser's own page. Always check eligibility, the
+deadline and how to apply there.
+
+* **Level.** PhD, postdoc or both, read from the ad's title (and its text when the title says
+  nothing). Faculty, lecturer, master's, undergraduate and summer positions are left out.
+* **Deadline.** Taken from the job board, or found in the ad's text ("closing date",
+  "apply by", "review of applications begins", "Bewerbungsschluss" …). Closed ads are dropped,
+  and so are ads with no deadline that were posted more than 120 days ago.
+* **Discipline.** Twelve broad disciplines: astronomy, physics, mathematics, computing,
+  engineering, chemistry, earth, life sciences, medicine, social sciences, humanities, and
+  "field not stated". They come from the board's subject codes and categories, and from keywords
+  in the title and text.
+* **Ranking.** A position that names a research topic (string theory, dark matter, ML theory …)
+  is tagged and ranked for your profile like an event. The **Minimum relevance** slider never
+  hides a position, because an ad in your field may name no topic at all. Sort by deadline, or by
+  your profile's focus first.
+
+| Source | What it covers |
+|---|---|
+| INSPIRE jobs | PhD and postdoc ads in high-energy physics, astrophysics, cosmology, gravitation and nuclear physics, with arXiv categories and deadlines |
+| AcademicJobsOnline *(trial)* | mathematics, physics, astronomy and more; many US and international postdocs |
+| MathJobs (AMS) *(trial)* | mathematics postdocs and PhD positions |
+| EMS jobs *(trial)* | the European Mathematical Society's job list |
+| jobs.ac.uk *(trial)* | UK and international ads in every subject, read from its subject-area feeds |
+| Nature Careers *(trial)* | postdoctoral positions in the sciences and medicine |
+| Science Careers *(trial)* | academic positions in the sciences |
+| Positions watchlist | hand-added positions in [`scraper/positions.yaml`](scraper/positions.yaml) |
+| "Add position" issue form | a position you saw in an email or on a notice board (the same rules as "Add event") |
+
+Job boards often change how their feeds are published, so a new board starts as a
+**trial** source. Its result shows in *Source health*, but a failure never opens an alert issue.
+Once a board has worked on the daily runs for a while, delete its `trial: true` line in
+`scraper/positions.yaml`. To test any position source from your own network, run
+`python scraper/doctor.py --positions`.
+
+Disciplines outside the six research fields of the events database are found by keywords only,
+so an ad is sometimes filed under a wrong discipline. Open an issue with its title if you see one.
 
 ## Sources
 
@@ -132,6 +183,8 @@ that is mislabelled. See [CONTRIBUTING.md](CONTRIBUTING.md). In short:
 | I want to… | Do this |
 |---|---|
 | add a one-off event | open an **Add event** issue, or add it to `scraper/watchlist.yaml` |
+| add a PhD or postdoc position | open an **Add position** issue, or add it to `scraper/positions.yaml` |
+| suggest a job board | open a **Suggest a source** issue, or add it to `scraper/positions.yaml` |
 | suggest a source | open a **Suggest a source** issue |
 | suggest or tune a research profile | open a **Research profile** issue, or edit `scraper/profiles.yaml` |
 | fix a mislabelled event | add `["its title", correct.subfield]` to `scraper/labels.yaml` |
@@ -180,6 +233,9 @@ catalogue or a search engine is.
   Facts such as an event's title, date and venue are not protected by copyright (in India the
   Copyright Act 1957 protects original expression, not facts; the same holds in the US and the EU),
   and every card sends the reader to the organiser's own page.
+  For a PhD or postdoc position: its title, institution, place, level, application deadline, the
+  link to the ad, and at most 280 characters of the ad's text. Every card sends the reader to the
+  advertiser's own page.
 * **How sites are read.** Once a day, one page at a time, by a program that names itself
   (`EventHorizon2`, with a link to this repository). It follows each site's `robots.txt`: a web page a
   site asks automated tools not to read is skipped (TIFR's astronomy events list is, for this reason).
@@ -188,8 +244,8 @@ catalogue or a search engine is.
   web pages, is not consulted for them.
   Some institute firewalls refuse any program they do not recognise; for those, the page is
   fetched again as an ordinary browser would, and the source is marked in *Source health*.
-* **Removal.** Organisers, speakers and site owners can ask for an event, a name or a whole
-  source to be corrected or removed with the
+* **Removal.** Organisers, speakers and site owners can ask for an event, a position, a name or a
+  whole source to be corrected or removed with the
   [*Remove or correct a listing*](../../issues/new?template=remove-or-correct.yml) form. Every
   request is acted on; no reason is needed.
 * **Personal data.** Only speakers' names as published by the host institute, in a professional

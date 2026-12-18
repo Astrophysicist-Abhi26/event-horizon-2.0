@@ -98,6 +98,22 @@ Each subject gets its own taxonomy branch, sources and presets, one subject at a
 - **Computational biology:** genomics, sequence algorithms, computational neuroscience.
 - **Chemistry and materials.**
 
+## ✅ PhD and postdoc positions, in every field (done, December 2026)
+
+A second tab lists open PhD and postdoc positions from INSPIRE, academic job boards, the
+positions watchlist and an **Add position** form. It shows the level, the deadline and one of
+twelve broad disciplines, and positions are ranked for each profile when they name a research
+topic. Next:
+
+- Confirm the trial job boards (AcademicJobsOnline, MathJobs, EMS, jobs.ac.uk, Nature Careers,
+  Science Careers) on the daily runs and drop their `trial` flag. Fix or park the ones that fail.
+- Indian sources: institute "positions" and "opportunities" pages (IISc, TIFR, ICTS, IUCAA, RRI,
+  IISERs, IITs), and national fellowships with fixed calendars (CSIR/UGC NET JRF, DST INSPIRE,
+  SERB/ANRF NPDF).
+- More boards: EURAXESS (EU research jobs), FindAPhD and FindAPostdoc, and the AAS job register
+  for astronomy.
+- A deadline reminder: a calendar (.ics) feed of the deadlines you choose.
+
 ## Step 6: build your own profile
 
 - Sliders on the site to rate topics (top / high / medium / low / hide), saved in the

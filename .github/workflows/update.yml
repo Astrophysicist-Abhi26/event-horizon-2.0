@@ -16,7 +16,7 @@ on:
   push:                              # your own code changes go live immediately
     branches: [main]
     paths: ["scraper/**", "docs/**", "tests/**", "requirements.txt", ".github/workflows/update.yml"]
-  issues:                            # "Add event" issues appear within minutes
+  issues:                            # "Add event" / "Add position" issues appear within minutes
     types: [opened, edited, closed, reopened, labeled, unlabeled]
 
 permissions:
@@ -31,8 +31,11 @@ concurrency:
 
 jobs:
   update:
-    # issue events: only react to "Add event" issues, not to the health-alert issues
-    if: github.event_name != 'issues' || contains(github.event.issue.labels.*.name, 'add-event') || github.event.label.name == 'add-event'
+    # issue events: only react to "Add event" and "Add position" issues, not to the health-alert issues
+    if: >-
+      github.event_name != 'issues' ||
+      contains(github.event.issue.labels.*.name, 'add-event') || github.event.label.name == 'add-event' ||
+      contains(github.event.issue.labels.*.name, 'add-position') || github.event.label.name == 'add-position'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
@@ -97,7 +100,7 @@ jobs:
       - name: Scrape, classify and score
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optional (Option C)
-          GH_TOKEN: ${{ github.token }}                         # reads "Add event" issues
+          GH_TOKEN: ${{ github.token }}                         # reads "Add event" / "Add position" issues
         run: python scraper/scrape.py
 
       - uses: actions/configure-pages@v6
