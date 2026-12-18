@@ -1,13 +1,13 @@
 name: Remove or correct a listing
-description: For organisers, speakers and site owners. Ask us to correct or remove an event, a name, or a whole source.
+description: For organisers, advertisers, speakers and site owners. Ask us to correct or remove an event, a position, a name, or a whole source.
 title: "[Remove / correct] "
 labels: ["takedown"]
 body:
   - type: markdown
     attributes:
       value: |
-        Event Horizon 2.0 lists public announcements of academic events and links each one to its original page.
-        If something here is wrong, or you would rather your event, your name or your site were not listed, tell us below.
+        Event Horizon 2.0 lists public announcements of academic events and of PhD and postdoc positions, and links each one to its original page.
+        If something here is wrong, or you would rather your event, your position, your name or your site were not listed, tell us below.
         We act on every request, usually within a few days. You do not need to give a reason.
   - type: dropdown
     id: what
@@ -16,6 +16,7 @@ body:
       options:
         - Correct an event (wrong date, place or title)
         - Remove one event
+        - Correct or remove a PhD or postdoc position
         - Remove my name from listings
         - Stop reading my site or calendar altogether
     validations:
@@ -23,7 +24,7 @@ body:
   - type: input
     id: link
     attributes:
-      label: Link to the event card or to your site
+      label: Link to the event or position, or to your site
       placeholder: https://...
     validations:
       required: true

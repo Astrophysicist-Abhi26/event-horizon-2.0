@@ -10,8 +10,10 @@ to know the scraper code.
   the repository's owner, members or collaborators are published; a maintainer publishes
   someone else's issue by adding the `verified` label (this keeps strangers from pinning
   links to the site).
+- **A PhD or postdoc position:** open an **Add position** issue. It follows the same rules as
+  **Add event**: it appears within minutes, and someone else's issue needs the `verified` label.
 - **A source we should read:** open a **Suggest a source** issue with the page or calendar
-  link.
+  link. Job boards with PhD or postdoc ads are welcome too.
 - **A research profile for your field:** open a **Research profile** issue listing the
   topics that matter, roughly in order.
 - **A mislabelled event:** open an issue with the event title and the topic it should have.
@@ -85,6 +87,44 @@ kept with `enabled: false` and a comment explaining why.
 
 Global aggregators (INSPIRE, researchseminars.org and so on) live in
 [`scraper/sources.py`](scraper/sources.py).
+
+## PhD and postdoc positions
+
+Positions have their own file, [`scraper/positions.yaml`](scraper/positions.yaml), with two lists.
+
+**`positions:`** is for single positions. Give `title`, `level` (`phd` or `postdoc`, or a list of
+both) and, if you know them, `url`, `institution`, `location`, `country`, `deadline` (YYYY-MM-DD),
+`discipline` and `fields` (topic ids, as in `watchlist.yaml`). A hand-added position is pinned,
+like a hand-added event, and leaves the site when its deadline passes.
+
+**`sources:`** is for job boards. Each entry picks a `kind`:
+
+| kind | Use for |
+|---|---|
+| `inspire_jobs` | the INSPIRE jobs API (`pages`: how many pages of 250 ads to read) |
+| `feed` | an RSS or Atom feed of ads. Give its `url`, or a `page` that links to the feed: the feed's address is then looked up on every run, so the source keeps working if the address changes |
+| `feed_index` | a page that links many feeds, such as one per subject. Give the `page` and a `follow` regex for the links to open. `max_feeds` caps how many feeds are read |
+
+Optional keys:
+
+- `discipline`: for a board in one subject, e.g. `mathematics`.
+- `default_field`: the topic an ad gets when no keyword applies, e.g. `math.other`.
+- `levels`: for a board that lists one level only.
+- `month_first: true`: for US-style dates such as 03/01/2027.
+- `min_expected` and `enabled: false`, as in `institutes.yaml`.
+
+Start every new board with `trial: true`. A failing trial board shows in Source health but never
+opens an alert issue. Check a board from your own network:
+
+```bash
+python scraper/doctor.py --positions "<part of the board's name>"
+```
+
+It prints how many ads the board returned, how many are still-open PhD or postdoc positions, and
+the three that close soonest. An ad is kept only if it is a PhD or postdoc position and still
+open. If the ads use a new wording for a level or a deadline (another language, for example),
+add it to the patterns at the top of `scraper/positions.py` and add a test case to
+`tests/test_positions.py`.
 
 ## Fixing a mislabelled event
 

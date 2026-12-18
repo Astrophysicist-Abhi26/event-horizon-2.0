@@ -8,7 +8,7 @@ Other documents go deeper: [ROADMAP.md](ROADMAP.md) (the long-term plan),
 [RUNBOOK.md](RUNBOOK.md) (incidents and how to fix them), [TAXONOMY.md](TAXONOMY.md)
 (fields and topics), [INSTITUTES.md](INSTITUTES.md) (sources checked and why some wait).
 
-*Last updated: 2026-11-10*
+*Last updated: 2026-12-18*
 
 ---
 
@@ -27,7 +27,8 @@ Other documents go deeper: [ROADMAP.md](ROADMAP.md) (the long-term plan),
 | Computer science | 8 branches, no topics yet | 220 events; 0% with a topic |
 | AI & ML | 8 branches, no topics yet | 154 events; 0% with a topic |
 | Profiles | 14 ranking profiles | — |
-| Tests | All pass | 183 (2026-11-10) |
+| PhD & postdoc positions | **New (J1):** a second tab with open positions in every field, 12 broad disciplines | INSPIRE jobs plus 6 job boards on trial, a positions watchlist and an Add position form; numbers after the first live run |
+| Tests | All pass | 239 (2026-12-18) |
 
 ## 2. Workstreams
 
@@ -39,7 +40,7 @@ Other documents go deeper: [ROADMAP.md](ROADMAP.md) (the long-term plan),
 | M2 | French keywords; series names count like titles (max 3 branches); maths-only sources fall back to "General mathematics"; legacy words out of "General mathematics" (X-6) | ✅ | [#51](https://github.com/Astrophysicist-Abhi26/event-horizon-2.0/pull/51) |
 | M3a | Faster keyword matching, no tag changes (P-9) | ✅ | [#53](https://github.com/Astrophysicist-Abhi26/event-horizon-2.0/pull/53) |
 | M3b | Statistics branch (D-1, D-9) and Probability topics; saved selections keep working (P-3); map checked at phone width (P-6) | ✅ | [#54](https://github.com/Astrophysicist-Abhi26/event-horizon-2.0/pull/54) |
-| M3c | 24 more maths topics: PDE split (D-2), information theory / finance / history moved (D-3), logic, algebra, geometry, topology, dynamics, numerical, optimisation; general topics give way (D-14) | 🔄 | (this one) |
+| M3c | 24 more maths topics: PDE split (D-2), information theory / finance / history moved (D-3), logic, algebra, geometry, topology, dynamics, numerical, optimisation; general topics give way (D-14) | ✅ | [#55](https://github.com/Astrophysicist-Abhi26/event-horizon-2.0/pull/55) |
 | M4 | Maths sources, each probed first: NCM, ATM, TIFR, TIFR-CAM, ISI, IISER/IIT maths, KSoM; RMS/IMS on the watchlist; AMS, EMS, MathMeetings, INI, Fields, MFO, CIRM, HIM, ESI, Lorentz | ⏭️ | — |
 | C1 | Computer science: about 40 topics and Indian CSE sources | 🗓️ | — |
 | A1 | AI & ML: topics | 🗓️ | — |
@@ -48,6 +49,8 @@ Other documents go deeper: [ROADMAP.md](ROADMAP.md) (the long-term plan),
 | F2 | "Wrong field?" button on each event | 💤 | — |
 | F3 | Weekly digest | 💤 | — |
 | F4 | Deadlines view | 💤 | — |
+| J1 | PhD and postdoc positions in every field: INSPIRE jobs, six job boards on trial, positions watchlist, Add position form, a Positions tab with level, deadline and discipline filters (D-16 to D-21) | 🔄 | (this one) |
+| J2 | Positions, next: confirm or park the trial boards (P-11); Indian institute positions pages and national fellowships (CSIR/UGC JRF, DST INSPIRE, ANRF NPDF); EURAXESS, FindAPhD, AAS job register; a deadline calendar (.ics) | ⏭️ | — |
 
 ## 3. Decisions
 
@@ -68,6 +71,12 @@ Other documents go deeper: [ROADMAP.md](ROADMAP.md) (the long-term plan),
 | D-11 | 2026-11-07 | Logo R2 (tilted black hole) | Your choice from the round-5 study |
 | D-12 | 2026-11-05 | No Source filter on the site; fields shown as a vertical list; colourful field map with curved labels | Your feedback on the interface |
 | D-13 | 2026-11-05 | Respect robots.txt (feeds are exempt); link out, never copy pages; removal requests via an issue form | Legal and etiquette review |
+| D-16 | 2026-12-18 | PhD and postdoc positions are a second list in the same `events.json` and a second tab of the same site, with the same taxonomy, classifier and profiles | One pipeline and one site; a cosmologist's postdoc ads are ranked like their events |
+| D-17 | 2026-12-18 | Positions get one of 12 broad disciplines (astronomy … humanities, "field not stated") as well as research topics | Your request: every field now. The topic tree covers six fields only |
+| D-18 | 2026-12-18 | Relevance never hides a position; the Minimum relevance slider is off in the Positions tab; sorting is by deadline or focus | Many ads name no research topic, so hiding by score would hide ads in the visitor's own field |
+| D-19 | 2026-12-18 | A new job board starts as a trial source: read daily and shown in Source health, never alerted | The boards could not be reached while building J1, so their feed addresses are unconfirmed; a wrong guess must not open alert issues |
+| D-20 | 2026-12-18 | Positions are read from feeds and APIs only; a board's web page is read only to find its feed, and only where robots.txt allows; 280 characters of an ad are kept | Same rules as D-13 |
+| D-21 | 2026-12-18 | Hand-added positions (positions.yaml, Add position form) follow the events' rules: pinned, published only for the owner and collaborators unless labelled `verified` | Consistency with Add event |
 
 ## 4. Open problems, pitfalls and inconsistencies
 
@@ -112,13 +121,18 @@ Status: 🔴 open · 🔄 being fixed · ✅ fixed (kept for the record).
 | Q-17 | A physics event can get a maths tag from its description | "Effective theories in quantum matter" → Fluid & kinetic PDE ("kinetic theory" in the description; it was PDE before M3c) | Physics/maths boundary audit, later | 🔴 |
 | Q-18 | Physics "flow" words still tag non-physics titles | "Flow cytometry" → fluids; "Heat flow on Riemannian manifolds" → non-equilibrium physics and fluids | Physics audit, later | 🔴 |
 | Q-19 | 72 of 325 informative maths titles still have no topic | Mostly broad on purpose (colloquia, doctoral days, birthday conferences, "Number Theory, Combinatorics and Related Topics"); a few vague talk titles | Targets ≥ 85%; revisit with M4's sources and the held-out check | 🔴 |
+| P-11 | The six trial job boards (AcademicJobsOnline, MathJobs, EMS, jobs.ac.uk, Nature Careers, Science Careers) are unconfirmed: their feed addresses come from public documentation and the boards' pages, not from a fetch | This environment could not reach any job board or INSPIRE | Watch Source health after the first daily runs (or run `doctor.py --positions`); drop `trial` or fix / park each | 🔴 |
+| Q-20 | Disciplines outside the six research fields come from keywords only, so some ads will be misfiled | Preview: economics "income inequality" also gets the socio-physics tag, so Physics as well as Social sciences (the econophysics pattern is right for events) | Audit on the first live data | 🔴 |
+| Q-21 | "Inequality" in the social sense was tagged as analysis | "Labour economics and inequality" → Analysis (seen in the J1 preview; events could get it too) | J1: the pattern now has a ` \|\|\| ` context (economics, income, wealth, social, gender, health …); tested | ✅ |
+| P-12 | A deadline found in an ad's text can be another date near the word "deadline" (a start date, an interview day) | — | J1 discards dates more than 2 years ahead or before the posting date; measure on live data | 🔴 |
 | O-1 | Two old remote branches, `claude/actions-bump-test` and `claude/fix-noise`, could not be deleted from here | — | Delete them on GitHub (Branches page) | 🔴 |
 
 ## 5. Change log
 
 | Date | PR | What changed |
 |---|---|---|
-| 2026-11-10 | M3c | 24 more maths topics (logic ×4, geometric group theory, quivers & cluster algebras, moduli, enumerative geometry, geometric analysis, applied topology, PDE ×3, optimal transport, homogeneous dynamics, numerical ×3, convex and discrete optimisation, finance, imaging, information theory, history); "(general)" topics give way to narrower ones; saved selections widened once (migration 2026-11-10-m3c); typographic apostrophes match; maths flows no longer tag fluid dynamics; tests 170 → 183 |
+| 2026-12-18 | J1 (this one) | PhD and postdoc positions in every field: `scraper/positions.py` and `positions.yaml` (INSPIRE jobs; AcademicJobsOnline, MathJobs, EMS, jobs.ac.uk, Nature Careers and Science Careers on trial; a positions watchlist), an Add position issue form, a Positions tab (level, deadline and discipline filters, deadline sort, `?v=positions`), `doctor.py --positions`; the Suggest a source and Remove or correct forms mention positions; social "inequality" no longer tags analysis; tests 183 → 239 |
+| 2026-11-10 | #55 (M3c) | 24 more maths topics (logic ×4, geometric group theory, quivers & cluster algebras, moduli, enumerative geometry, geometric analysis, applied topology, PDE ×3, optimal transport, homogeneous dynamics, numerical ×3, convex and discrete optimisation, finance, imaging, information theory, history); "(general)" topics give way to narrower ones; saved selections widened once (migration 2026-11-10-m3c); typographic apostrophes match; maths flows no longer tag fluid dynamics; tests 170 → 183 |
 | 2026-11-10 | #54 (M3b, deployed by run #74 at 13:53 UTC) | Statistics becomes its own branch (7 topics); Probability gets stochastic analysis, random walks & Markov chains, random geometry; saved selections widened once; arXiv math.ST/stat.* → Statistics |
 | 2026-11-10 | #53 (M3a, deployed by run #73) | Keyword matching about 2.5–3.5x faster with identical tags (a combined check per sub-field before its patterns) |
 | 2026-11-10 | #51 (M2, deployed by run #71 at 06:28 UTC) | French maths keywords (~200 patterns); series names count like titles, more than 3 branches → General mathematics; maths-only sources fall back to General mathematics; legacy words moved out of General mathematics; "TBA (speaker)" placeholders; tests 153 → 163 |
@@ -152,6 +166,7 @@ Measured on the live site's events by a temporary probe (removed before each mer
 | 2026-11-10 after M2 ² | 1,370 | 256 / 376 (68%) | 137 / 175 by keywords (78%), 175 with the fallback (100%); specific branch 119 (68%) | — | 0% | 0% | 163 |
 | 2026-11-10 M3b ³ | 1,383 | informative titles: 234 → 235 of 319 (73%); 395 recognised as maths | — | — | 0% | 0% | 170 |
 | 2026-11-10 M3c ⁴ | 1,390 | informative titles: 238 → 253 of 325 (73% → 77%); 400 → 401 recognised as maths | — | — | 0% | 0% | 183 |
+| 2026-12-18 J1 ⁵ | not measured | — | — | — | 0% | 0% | 239 |
 
 ¹ Same live events re-classified by the old and the new code with the same embedding results. Organisers' declared
 codes are not stored in `events.json`, so neither run has them; that is why these numbers differ from the baseline.
@@ -177,6 +192,12 @@ scores changed on 0–12 events per profile, each checked: information theory no
 events now tagged by keywords instead of the embedding's guess. Three runs of the probe; it found two false positives,
 both fixed (a speaker named Zakharov; "Institut Louis Bachelier" in a green-finance call). The four logic topics and
 five others have no live event yet: no source lists them (M4).
+
+⁵ No live probe for J1: the live site and the job boards could not be reached from where it was built. J1 changes one
+maths pattern ("inequality", Q-21); every other event tag is unchanged, and the 183 earlier tests pass as before. The
+Positions tab was checked in a browser on a synthetic run of the real pipeline (7 events, 15 positions, one failing
+trial board). Positions numbers (per source, per level, per discipline, share with a deadline) come with the first
+live run.
 
 **How to read "with a topic".** A topic is the finest level (Geometry → Algebraic geometry). The share of maths
 events with a topic can fall while the number with a topic rises: M2 added 122 events that are recognised as maths

@@ -156,3 +156,15 @@ def test_inspire_math_box_counts_only_on_focused_meetings():
 
 def test_optimisation_in_a_list_title_still_counts():
     assert "math.optim.optimisation" in _tags("Calculus of Variations, Optimization and Image Processing")
+
+
+# ---------------------------------------------------------------------------
+# "inequality" in the social sense (2026-12, found by the positions database)
+# ---------------------------------------------------------------------------
+def test_social_inequality_is_not_analysis():
+    for t in ["Postdoc in labour economics and inequality", "Gender inequality in science",
+              "Wealth inequality and social mobility", "Educational inequalities in rural India"]:
+        assert not [k for k in _maths(t) if k.startswith("math.analysis")], (t, _maths(t))
+    for t in ["Sharp Sobolev inequalities on manifolds", "Functional inequalities and optimal transport",
+              "Inequalities in analysis and probability"]:
+        assert "math.analysis" in _maths(t), (t, _maths(t))

@@ -1,0 +1,94 @@
+# PhD and postdoc positions: where they are read from, and positions added by hand.
+#
+# The site's "Positions" view lists open PhD and postdoc positions in every field. Each ad is
+# tagged with the same research topics as the events (so every research profile ranks them),
+# and with a broad discipline (physics, life sciences, humanities ...) so that subjects the
+# topic tree does not cover yet are still found.
+#
+# ── Sources ───────────────────────────────────────────────────────────────────────────────
+# kind:
+#   inspire_jobs  INSPIRE's jobs database (JSON API): HEP, gravitation, astrophysics, cosmology
+#   feed          an RSS or Atom feed. Give `url` (the feed), or `page` (a web page that links
+#                 to its own feed: the feed is found on it), or both (`page` is the fallback)
+#   feed_index    a page listing many feeds (or pages that list feeds), such as a job board's
+#                 "RSS feeds" page; `follow` (a regex) picks the pages to open, `max_feeds` caps
+#                 how many feeds are read per run
+# Optional keys:
+#   discipline    a broad field every ad from this source belongs to (ids below)
+#   default_field a topic id for ads no keyword tags (as in institutes.yaml)
+#   month_first   dates such as 01/02/2027 are month first (US sites)
+#   levels        [phd] or [postdoc]: the source lists only that level
+#   trial: true   a source not yet confirmed by a live run: it is read every day and shown in
+#                 Source health, but never opens a maintainer alert. Remove the flag once it works.
+#   enabled: false  parked
+#   min_expected  fewer ads than this marks the source "low"
+#
+# Disciplines: astronomy, physics, mathematics, computing, engineering, chemistry, earth,
+#   life, health, social, humanities (and "other" for ads that name no field).
+#
+# Only feeds and APIs are read (the way a feed reader does); a page given as `page` is read
+# once, to find its feed, and only where the site's robots.txt allows it.
+
+sources:
+  - name: INSPIRE jobs
+    kind: inspire_jobs
+    pages: 4                     # most recent first, 250 ads a page
+    min_expected: 20
+
+  - name: AcademicJobsOnline
+    kind: feed
+    url: https://academicjobsonline.org/ajo?joblist-0-0-0-----rss
+    page: https://academicjobsonline.org/ajo/jobs
+    month_first: true
+    trial: true
+
+  - name: MathJobs (AMS)
+    kind: feed
+    page: https://www.mathjobs.org/jobs
+    discipline: mathematics
+    default_field: math.other
+    month_first: true
+    trial: true
+
+  - name: EMS jobs
+    kind: feed
+    page: https://euromathsoc.org/jobs
+    discipline: mathematics
+    default_field: math.other
+    trial: true
+
+  - name: jobs.ac.uk
+    kind: feed_index
+    page: https://www.jobs.ac.uk/feeds
+    follow: /feeds/subject-areas/
+    max_feeds: 40
+    trial: true
+
+  - name: Nature Careers
+    kind: feed
+    page: https://www.nature.com/naturecareers/jobs/postdoctoral
+    trial: true
+
+  - name: Science Careers
+    kind: feed
+    page: https://jobs.sciencecareers.org/jobs/
+    month_first: true
+    trial: true
+
+# ── Positions added by hand ─────────────────────────────────────────────────────────────────
+# Calls no feed carries: an institute's PhD admissions or postdoc call, a fellowship, a position
+# heard of by email. They are pinned near the top for every profile they are relevant to, and
+# drop off by themselves once the deadline has passed. A phone-friendly alternative is the
+# "Add position" issue form (it appears on the site within minutes, without a commit).
+#
+#   - title: PhD admissions in physics and astronomy (2027 intake)
+#     url: https://example.org/phd-admissions          # the call itself, never a homepage
+#     level: phd                                       # phd | postdoc | [phd, postdoc]
+#     deadline: 2027-01-31                             # leave out for rolling calls
+#     institution: Example Institute
+#     location: Bengaluru, India
+#     discipline: physics                              # optional: ids listed above
+#     fields: [astro.general, cosmo.general]           # optional: topic ids from taxonomy.py
+#     notes: Written test in February; interviews in March.
+
+positions: []

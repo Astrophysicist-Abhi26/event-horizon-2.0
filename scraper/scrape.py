@@ -6,6 +6,9 @@ Event Horizon 2.0 — daily pipeline.
   -> score once per research profile (profiles.yaml)
   -> docs/events.json  (+ a health-alert file for the GitHub Action)
 
+PhD and postdoc positions (positions.py, positions.yaml) run through the same steps
+with their own sources, and are written to the same file under "positions".
+
 Run locally:  python scraper/scrape.py
 Options (env): ANTHROPIC_API_KEY enables Option C; EH_NO_EMBED=1 skips
 Option B (faster local runs).
@@ -27,6 +30,7 @@ import taxonomy as T                                      # noqa: E402
 from classify import classify                             # noqa: E402
 from classify import keyword_hits as classify_keyword_hits  # noqa: E402
 import common as C                                        # noqa: E402
+import positions as PO                                    # noqa: E402
 from common import clean, norm_title, today               # noqa: E402
 from geo import locate                                     # noqa: E402
 import sources as G                                        # noqa: E402
@@ -125,12 +129,16 @@ def carry_forward(name, prev_events, last_ok):
     return out
 
 
-def run_sources(prev_health, prev_events=None):
-    registry = GLOBAL_SOURCES + india_sources() + [("Watchlist", scrape_watchlist, 0),
-                                                  ("Added by you", scrape_issue_intake, 0)]
+def run_sources(prev_health, prev_events=None, registry=None, carry=None, quiet=()):
+    """Run every source of one database (events by default; positions.registry() for the
+    positions), each isolated, with its health and the carry-forward of a broken source."""
+    if registry is None:
+        registry = GLOBAL_SOURCES + india_sources() + [("Watchlist", scrape_watchlist, 0),
+                                                      ("Added by you", scrape_issue_intake, 0)]
+    carry = carry or carry_forward
     raw, health = [], []
     prev = {h["name"]: h for h in prev_health or []}
-    quiet_ok = MANUAL | empty_ok_names()
+    quiet_ok = MANUAL | empty_ok_names() | set(quiet)
     today_iso = dt.date.today().isoformat()
     for name, fn, min_exp in registry:
         t0 = time.time()
@@ -150,7 +158,7 @@ def run_sources(prev_health, prev_events=None):
         # A page that answered with items last time and suddenly yields none is
         # as broken as one that errors: keep yesterday's events rather than lose them.
         if status == "error" or (status == "empty" and (p.get("raw") or 0) > 0):
-            kept = carry_forward(name, prev_events, last_ok)
+            kept = carry(name, prev_events, last_ok)
             if kept:
                 why = msg or "page returned no recognisable events"
                 status, batch = "stale", kept
@@ -373,16 +381,19 @@ def classify_event(e, emb=None, llm=None, defaults=None):
     return subs, fields, basis
 
 
-def classify_all(events):
+def classify_all(events, positions=()):
+    """Topics for the events and, with the same embedding model, for the positions. The
+    optional Claude classifier (Option C) reads events only, so positions cost nothing."""
     status = {}
-    embed_results = [None] * len(events)
+    items = list(events) + list(positions)
+    embed_results = [None] * len(items)
     if os.environ.get("EH_NO_EMBED"):
         status["embedding"] = {"status": "off", "detail": "disabled by EH_NO_EMBED"}
     else:
         try:
             from embed import EmbeddingClassifier
             clf = EmbeddingClassifier()
-            embed_results = clf.classify_many(events)
+            embed_results = clf.classify_many(items)
             status["embedding"] = {"status": clf.status, "detail": clf.detail}
         except Exception as exc:
             status["embedding"] = {"status": "off", "detail": f"{exc}"[:200]}
@@ -391,8 +402,9 @@ def classify_all(events):
         llm_results, status["llm"] = llm_all(events)
     except Exception as exc:
         llm_results, status["llm"] = [None] * len(events), {"status": "off", "detail": f"{exc}"[:200]}
-    defaults = default_fields()
-    for e, emb, llm in zip(events, embed_results, llm_results):
+    llm_results = list(llm_results) + [None] * len(positions)
+    defaults = {**default_fields(), **PO.default_fields()}
+    for e, emb, llm in zip(items, embed_results, llm_results):
         subs, fields, basis = classify_event(e, emb, llm, defaults)
         e.update(subfields=subs, fields=fields, basis=basis)
         if llm and llm.get("reason"):
@@ -419,7 +431,7 @@ LONG_FAILURE_DAYS = 7
 UNRELIABLE = {"researchseminars.org talks", "researchseminars.org conferences"}
 
 
-def notifications(health):
+def notifications(health, quiet=()):
     """Maintainer alert (GitHub issue -> e-mail). Written when a source newly stops
     returning events, or has been broken for LONG_FAILURE_DAYS. The alert lists every
     source that is broken now, so an alert that replaces an older one loses nothing.
@@ -429,7 +441,7 @@ def notifications(health):
     os.makedirs(NOTIFY_DIR, exist_ok=True)
     for f in os.listdir(NOTIFY_DIR):
         os.remove(os.path.join(NOTIFY_DIR, f))
-    bad = [h for h in health if h["status"] in BAD and h["name"] not in UNRELIABLE]
+    bad = [h for h in health if h["status"] in BAD and h["name"] not in UNRELIABLE | set(quiet)]
     with open(os.path.join(NOTIFY_DIR, "bad.json"), "w") as f:
         json.dump([h["name"] for h in bad], f)
     new = [h for h in bad if h.get("previous") not in BAD]
@@ -454,12 +466,24 @@ def notifications(health):
 
 def main():
     profiles = P.load()                    # a broken profiles.yaml stops the run early
+    PO.load_config()                       # ... and so does a broken positions.yaml
     prev = load_previous()
     prev_events = {e["id"]: e for e in prev.get("events", []) if "id" in e}
+    prev_positions = {p["id"]: p for p in prev.get("positions", []) if "id" in p}
     raw, health = run_sources(prev.get("health"), prev.get("events"))
     events = dedupe(normalise(raw))
-    status = classify_all(events)
+    print("\nPhD and postdoc positions:")
+    praw, phealth = run_sources(prev.get("health"), prev.get("positions"), registry=PO.registry(),
+                                carry=PO.carry_forward, quiet=PO.MANUAL)
+    trial = PO.trial_names()
+    for h in phealth:
+        h["db"] = "positions"
+        h["trial"] = h["name"] in trial         # not yet confirmed by a live run: never alerted
+    positions = PO.dedupe(PO.normalise(praw))
+    status = classify_all(events, positions)
     rank_all(events, profiles)
+    rank_all(positions, profiles)
+    PO.finish(positions, prev_positions)
 
     t = today().isoformat()
     for e in events:
@@ -467,24 +491,30 @@ def main():
         e["description"] = (e["description"] or "")[:280]
         e.pop("declared", None)
     kept = {}
-    for e in events:
+    for e in events + positions:
         for s in e["sources"]:
             kept[s] = kept.get(s, 0) + 1
+    health += phealth
     for h in health:
         h["kept"] = kept.get(h["name"], 0)
 
     events.sort(key=lambda e: (not e["priority"], e["start_date"] or "9999", -e["score"]))
     os.makedirs(os.path.dirname(EVENTS), exist_ok=True)
     with open(EVENTS, "w") as f:
-        json.dump({"version": 6,
+        json.dump({"version": 7,
                    "generated": dt.datetime.now(dt.timezone.utc).isoformat(),
                    "taxonomy": T.export_for_frontend(),
                    "profiles": P.export_for_frontend(profiles),
                    "health": health, "classifiers": status,
-                   "events": events}, f, ensure_ascii=False, separators=(",", ":"))
-    notifications(health)
+                   "events": events,
+                   "position_meta": PO.export_for_frontend(),
+                   "positions": positions}, f, ensure_ascii=False, separators=(",", ":"))
+    notifications(health, quiet=trial)
     n_cls = sum(1 for e in events if e["fields"])
     print(f"\nWrote {len(events)} events ({n_cls} classified) -> docs/events.json")
+    lv = {k: sum(1 for p in positions if k in p["levels"]) for k in PO.LEVELS}
+    print(f"Wrote {len(positions)} open positions ({lv['phd']} PhD, {lv['postdoc']} postdoc; "
+          f"{sum(1 for p in positions if p['fields'])} with a research topic)")
     print("Classifiers:", json.dumps(status))
 
 
